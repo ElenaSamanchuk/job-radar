@@ -1,6 +1,6 @@
 import type { JobListing } from '../types';
 import { normalizeSalaryToUsd } from '../lib/filters';
-import { sanitizeJobTags } from '../lib/jobText';
+import { sanitizeJobDescription, sanitizeJobTags } from '../lib/jobText';
 import type { MatchProfile } from '../lib/matchProfile';
 import { FIT_LABELS, matchJobToProfile } from '../lib/portfolioMatch';
 import './JobCard.css';
@@ -32,32 +32,34 @@ export function JobCard({ job, minSalary, matchProfile }: Props) {
   const meetsMin = usd ? usd >= minSalary : null;
   const match = matchJobToProfile(job, matchProfile);
   const displayTags = sanitizeJobTags(job.tags).slice(0, 6);
+  const description = sanitizeJobDescription(job.description);
 
   return (
     <article className="job-card">
-      <div className="job-card__top">
-        <div>
-          <h3>
-            <a href={job.url} target="_blank" rel="noreferrer">
-              {job.title}
-            </a>
-          </h3>
-          <p className="job-card__meta">
-            {job.company} · {job.platform}
-            {job.location ? ` · ${job.location}` : ''}
-          </p>
-        </div>
-        <div className="job-card__badges">
-          <span className={`badge badge--fit badge--fit-${match.level}`}>
-            {FIT_LABELS[match.level]}
-          </span>
-          {job.remote && <span className="badge badge--remote">Remote</span>}
-          {job.source === 'api' && <span className="badge badge--api">API</span>}
-          {meetsMin === true && <span className="badge badge--salary">≥ ${minSalary}</span>}
-          {meetsMin === false && salary && (
-            <span className="badge badge--low">Ниже ${minSalary}</span>
-          )}
-        </div>
+      <div className="job-card__head">
+        <h3>
+          <a href={job.url} target="_blank" rel="noreferrer">
+            {job.title}
+          </a>
+        </h3>
+        <p className="job-card__meta">
+          {job.company} · {job.platform}
+          {job.location ? ` · ${job.location}` : ''}
+        </p>
+      </div>
+
+      <div className="job-card__badges">
+        <span className={`job-card__badge job-card__badge--fit-${match.level}`}>
+          {FIT_LABELS[match.level]}
+        </span>
+        {job.remote && <span className="job-card__badge job-card__badge--remote">Remote</span>}
+        {job.source === 'api' && <span className="job-card__badge job-card__badge--api">API</span>}
+        {meetsMin === true && (
+          <span className="job-card__badge job-card__badge--salary">≥ ${minSalary}</span>
+        )}
+        {meetsMin === false && salary && (
+          <span className="job-card__badge job-card__badge--low">Ниже ${minSalary}</span>
+        )}
       </div>
 
       {salary && <p className="job-card__salary">{salary}</p>}
@@ -76,7 +78,7 @@ export function JobCard({ job, minSalary, matchProfile }: Props) {
         )}
       </div>
 
-      {job.description && <p className="job-card__desc">{job.description}</p>}
+      {description && <p className="job-card__desc">{description}</p>}
 
       {displayTags.length > 0 && (
         <div className="job-card__tags">

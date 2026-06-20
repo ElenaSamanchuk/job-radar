@@ -57,9 +57,8 @@ export const PLATFORMS: PlatformDefinition[] = [
     id: 'remotive',
     name: 'Remotive',
     region: 'global',
-    hasApi: true,
+    hasApi: false,
     belarusFriendly: true,
-    apiEndpoint: '/api/remotive',
     buildSearchUrl: (f) => `https://remotive.com/remote-jobs/search?query=${enc(buildSearchQuery(f))}`,
   },
   {

@@ -1,12 +1,12 @@
 import type { JobFilters, JobListing, SearchResult } from '../types';
 import { getActivePlatforms } from '../config/platforms';
 import { parseSalaryFromText } from './filters';
-import { sanitizeJobDescription, sanitizeJobTags } from './jobText';
+import { sanitizeJobDescription, sanitizeJobTags, sanitizePlainText, stripHtml } from './jobText';
 
 const API_SOURCES = {
   remoteok: 'https://remoteok.com/api',
   remotive: 'https://remotive.com/api/remote-jobs',
-  jobicy: 'https://jobicy.com/api/v2/remote-jobs?count=50&geo=global',
+  jobicy: 'https://jobicy.com/api/v2/remote-jobs?count=50',
   arbeitnow: 'https://www.arbeitnow.com/api/job-board-api',
 } as const;
 
@@ -32,8 +32,8 @@ async function fetchRemoteOk(): Promise<JobListing[]> {
       const parsed = parseSalaryFromText(salaryText);
       return {
         id: makeId('remoteok', String(item.id)),
-        title: String(item.position),
-        company: String(item.company ?? 'Unknown'),
+        title: stripHtml(String(item.position)),
+        company: stripHtml(String(item.company ?? 'Unknown')),
         platform: 'Remote OK',
         platformId: 'remoteok',
         url: item.url ? String(item.url) : `https://remoteok.com/remote-jobs/${item.id}`,
@@ -58,8 +58,8 @@ async function fetchRemotive(): Promise<JobListing[]> {
     const parsed = parseSalaryFromText(salaryText);
     return {
       id: makeId('remotive', String(item.id)),
-      title: String(item.title),
-      company: String(item.company_name ?? 'Unknown'),
+      title: sanitizePlainText(String(item.title)) ?? String(item.title),
+      company: sanitizePlainText(String(item.company_name ?? 'Unknown')) ?? 'Unknown',
       platform: 'Remotive',
       platformId: 'remotive',
       url: String(item.url),

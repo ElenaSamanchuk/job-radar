@@ -1,13 +1,16 @@
 /** Убирает HTML-разметку из текста API */
 export function stripHtml(text: string): string {
   return text
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<\/(p|div|li|h[1-6]|tr|td|th)>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#\d+;/g, ' ')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -38,4 +41,10 @@ export function sanitizeJobDescription(text: string | undefined, maxLen = 500): 
   const clean = stripHtml(text);
   if (!clean) return undefined;
   return clean.length > maxLen ? `${clean.slice(0, maxLen)}…` : clean;
+}
+
+export function sanitizePlainText(text: string | undefined): string | undefined {
+  if (!text) return undefined;
+  const clean = stripHtml(text);
+  return clean || undefined;
 }

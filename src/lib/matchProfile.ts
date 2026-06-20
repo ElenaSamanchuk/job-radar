@@ -1,5 +1,4 @@
 import type { SkillTag } from '../types';
-import { SKILL_OPTIONS, tierToPortfolioLevel } from '../config/skills';
 import {
   ALL_SURVEY_SKILLS,
   type SelfRating,
@@ -53,15 +52,11 @@ function levelRank(level: SkillLevel): number {
   return 1;
 }
 
-/** Стартовый профиль, если опросник ещё не заполнен */
+/** Без опросника матчинг не считается — только подсказка заполнить профиль */
 export function buildDefaultMatchProfile(): MatchProfile {
   return {
     hasSurvey: false,
-    skills: SKILL_OPTIONS.map((option) => ({
-      id: option.id,
-      label: option.label,
-      level: tierToPortfolioLevel(option.tier),
-    })),
+    skills: [],
   };
 }
 
