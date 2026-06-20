@@ -1,9 +1,10 @@
 import type { JobFilters, SkillTag } from '../types';
 import {
-  DEFAULT_FILTERS,
-  SKILL_TIER_LABELS,
-  skillsByTier,
+  INITIAL_FILTERS,
+  clearSavedFilters,
   saveFilters,
+  skillsByTier,
+  SKILL_TIER_LABELS,
 } from '../config/defaults';
 import type { SkillTier } from '../config/skills';
 import { PLATFORMS } from '../config/platforms';
@@ -45,8 +46,9 @@ export function FiltersPanel({ filters, onChange, onSearch, loading }: Props) {
           type="button"
           className="filters__reset"
           onClick={() => {
-            onChange(DEFAULT_FILTERS);
-            saveFilters(DEFAULT_FILTERS);
+            clearSavedFilters();
+            onChange(INITIAL_FILTERS);
+            onSearch();
           }}
         >
           Сбросить
@@ -58,7 +60,7 @@ export function FiltersPanel({ filters, onChange, onSearch, loading }: Props) {
         <input
           value={filters.query}
           onChange={(e) => update({ query: e.target.value })}
-          placeholder="например: vibe coder landing tilda"
+          placeholder="например: remote, tilda, landing"
         />
       </label>
 
@@ -174,7 +176,7 @@ export function FiltersPanel({ filters, onChange, onSearch, loading }: Props) {
         <input
           value={filters.location}
           onChange={(e) => update({ location: e.target.value })}
-          placeholder="Belarus"
+          placeholder="например: Belarus"
         />
       </label>
 

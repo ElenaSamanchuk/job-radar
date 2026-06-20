@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JobFilters, JobListing, SearchResult } from './types';
-import { DEFAULT_FILTERS, loadSavedFilters, saveFilters } from './config/defaults';
-import { loadSurveyAnswers, surveyAnswersToSkillTags, type SurveyAnswers } from './config/skillSurvey';
+import { INITIAL_FILTERS, getInitialFilters, saveFilters } from './config/defaults';
+import { loadSurveyAnswers, type SurveyAnswers } from './config/skillSurvey';
 import { searchJobs } from './lib/search';
 import { filterJobs, sortJobs } from './lib/filters';
 import { buildDefaultMatchProfile, buildMatchProfileFromSurvey } from './lib/matchProfile';
@@ -15,12 +15,7 @@ import './App.css';
 
 export default function App() {
   const [surveyAnswers, setSurveyAnswers] = useState<SurveyAnswers>(() => loadSurveyAnswers());
-  const [filters, setFilters] = useState<JobFilters>(() => {
-    const saved = loadSavedFilters();
-    const fromSurvey = surveyAnswersToSkillTags(loadSurveyAnswers());
-    if (fromSurvey.length > 0) return { ...saved, skills: fromSurvey };
-    return saved;
-  });
+  const [filters, setFilters] = useState<JobFilters>(() => getInitialFilters());
   const [result, setResult] = useState<SearchResult | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -73,8 +68,8 @@ export default function App() {
           <p className="app__eyebrow">Удалённая работа · несколько площадок</p>
           <h1>Job Radar</h1>
           <p className="app__subtitle">
-            Опросник навыков → поиск вакансий → оценка «подходит / подтянуть». От ${DEFAULT_FILTERS.minSalary}/мес
-            · данные только в вашем браузере.
+            Опросник навыков → поиск вакансий → оценка «подходит / подтянуть». От $
+            {INITIAL_FILTERS.minSalary}/мес · данные только в вашем браузере.
           </p>
         </div>
         {result && (

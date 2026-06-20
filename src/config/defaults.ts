@@ -1,53 +1,70 @@
 import type { JobFilters, SkillTag } from '../types';
-import { DEFAULT_SKILL_TAGS, SKILL_OPTIONS } from './skills';
+import { SKILL_OPTIONS } from './skills';
 
 export { SKILL_OPTIONS, SKILL_TIER_LABELS, skillsByTier, getSkillOption } from './skills';
 
-export const DEFAULT_FILTERS: JobFilters = {
-  query: 'remote web tilda landing funnel no-code',
-  skills: DEFAULT_SKILL_TAGS,
+/** Стартовое состояние — пустой поиск, пользователь сам выбирает навыки */
+export const INITIAL_FILTERS: JobFilters = {
+  query: '',
+  skills: [],
   workFormat: 'remote',
   employmentType: 'any',
   experience: 'any',
   minSalary: 1000,
   salaryCurrency: 'USD',
   salaryPeriod: 'month',
-  location: 'Belarus',
+  location: '',
   belarusFriendly: true,
   worldwideRemote: true,
-  onlyWithSalary: true,
+  onlyWithSalary: false,
   platforms: [],
   languages: ['ru', 'en'],
 };
+
+/** @deprecated используйте INITIAL_FILTERS */
+export const DEFAULT_FILTERS = INITIAL_FILTERS;
+
+const STORAGE_KEY = 'job-radar-filters';
 
 export function buildSearchQuery(filters: JobFilters): string {
   const skillKeywords = filters.skills.flatMap(
     (skill: SkillTag) => SKILL_OPTIONS.find((o) => o.id === skill)?.keywords.slice(0, 2) ?? [],
   );
   const parts = [filters.query, ...skillKeywords].filter(Boolean);
-  return [...new Set(parts)].join(' ');
+  return [...new Set(parts)].join(' ') || 'remote';
 }
 
-export function loadSavedFilters(): JobFilters {
+function normalizeSavedFilters(parsed: JobFilters): JobFilters {
   const validSkillIds = new Set(SKILL_OPTIONS.map((s) => s.id));
+  const skills = (parsed.skills ?? []).filter((id) => validSkillIds.has(id));
 
+  return {
+    ...INITIAL_FILTERS,
+    ...parsed,
+    query: typeof parsed.query === 'string' ? parsed.query : '',
+    skills,
+    location: typeof parsed.location === 'string' ? parsed.location : '',
+  };
+}
+
+export function loadSavedFilters(): JobFilters | null {
   try {
-    const raw = localStorage.getItem('job-radar-filters');
-    if (raw) {
-      const parsed = JSON.parse(raw) as JobFilters;
-      const skills = (parsed.skills ?? DEFAULT_SKILL_TAGS).filter((id) => validSkillIds.has(id));
-      return {
-        ...DEFAULT_FILTERS,
-        ...parsed,
-        skills: skills.length > 0 ? skills : DEFAULT_SKILL_TAGS,
-      };
-    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    return normalizeSavedFilters(JSON.parse(raw) as JobFilters);
   } catch {
-    /* ignore */
+    return null;
   }
-  return DEFAULT_FILTERS;
+}
+
+export function getInitialFilters(): JobFilters {
+  return loadSavedFilters() ?? INITIAL_FILTERS;
 }
 
 export function saveFilters(filters: JobFilters): void {
-  localStorage.setItem('job-radar-filters', JSON.stringify(filters));
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(filters));
+}
+
+export function clearSavedFilters(): void {
+  localStorage.removeItem(STORAGE_KEY);
 }

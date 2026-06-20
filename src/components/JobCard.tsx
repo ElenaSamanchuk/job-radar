@@ -1,5 +1,6 @@
 import type { JobListing } from '../types';
 import { normalizeSalaryToUsd } from '../lib/filters';
+import { sanitizeJobTags } from '../lib/jobText';
 import type { MatchProfile } from '../lib/matchProfile';
 import { FIT_LABELS, matchJobToProfile } from '../lib/portfolioMatch';
 import './JobCard.css';
@@ -30,6 +31,7 @@ export function JobCard({ job, minSalary, matchProfile }: Props) {
     : null;
   const meetsMin = usd ? usd >= minSalary : null;
   const match = matchJobToProfile(job, matchProfile);
+  const displayTags = sanitizeJobTags(job.tags).slice(0, 6);
 
   return (
     <article className="job-card">
@@ -76,10 +78,10 @@ export function JobCard({ job, minSalary, matchProfile }: Props) {
 
       {job.description && <p className="job-card__desc">{job.description}</p>}
 
-      {job.tags.length > 0 && (
+      {displayTags.length > 0 && (
         <div className="job-card__tags">
-          {job.tags.slice(0, 6).map((tag) => (
-            <span key={tag} className="tag">
+          {displayTags.map((tag) => (
+            <span key={tag} className="job-card__tag">
               {tag}
             </span>
           ))}

@@ -1,6 +1,7 @@
 import type { JobFilters, JobListing, SearchResult } from '../types';
 import { getActivePlatforms } from '../config/platforms';
 import { parseSalaryFromText } from './filters';
+import { sanitizeJobDescription, sanitizeJobTags } from './jobText';
 
 const API_SOURCES = {
   remoteok: 'https://remoteok.com/api',
@@ -41,8 +42,8 @@ async function fetchRemoteOk(): Promise<JobListing[]> {
         salaryMax: parsed.max,
         salaryCurrency: parsed.currency,
         salaryPeriod: parsed.period,
-        description: item.description ? String(item.description).slice(0, 500) : undefined,
-        tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
+        description: sanitizeJobDescription(item.description ? String(item.description) : undefined),
+        tags: sanitizeJobTags(Array.isArray(item.tags) ? item.tags : []),
         postedAt: item.date ? String(item.date) : undefined,
         remote: true,
         source: 'api' as const,
@@ -69,8 +70,8 @@ async function fetchRemotive(): Promise<JobListing[]> {
       salaryMax: parsed.max,
       salaryCurrency: parsed.currency,
       salaryPeriod: parsed.period,
-      description: item.description ? String(item.description).slice(0, 500) : undefined,
-      tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
+      description: sanitizeJobDescription(item.description ? String(item.description) : undefined),
+      tags: sanitizeJobTags(Array.isArray(item.tags) ? item.tags : []),
       postedAt: item.publication_date ? String(item.publication_date) : undefined,
       remote: true,
       source: 'api' as const,
@@ -97,8 +98,8 @@ async function fetchJobicy(): Promise<JobListing[]> {
       salaryMax: parsed.max,
       salaryCurrency: parsed.currency ?? 'USD',
       salaryPeriod: item.annualSalaryMin ? 'year' : parsed.period,
-      description: item.jobExcerpt ? String(item.jobExcerpt) : undefined,
-      tags: item.jobIndustry ? [String(item.jobIndustry)] : [],
+      description: sanitizeJobDescription(item.jobExcerpt ? String(item.jobExcerpt) : undefined),
+      tags: sanitizeJobTags(item.jobIndustry ? [String(item.jobIndustry)] : []),
       postedAt: item.pubDate ? String(item.pubDate) : undefined,
       remote: true,
       source: 'api' as const,
@@ -109,7 +110,8 @@ async function fetchJobicy(): Promise<JobListing[]> {
 async function fetchArbeitnow(): Promise<JobListing[]> {
   const data = await fetchJson<{ data?: Array<Record<string, unknown>> }>(API_SOURCES.arbeitnow);
   return (data.data ?? []).map((item) => {
-    const tags = Array.isArray(item.tags) ? item.tags.map(String) : [];
+    const rawTags = Array.isArray(item.tags) ? item.tags : [];
+    const tags = sanitizeJobTags(rawTags);
     const remote = tags.some((t) => t.toLowerCase().includes('remote')) || Boolean(item.remote);
     return {
       id: makeId('arbeitnow', String(item.slug ?? item.url)),
@@ -119,7 +121,7 @@ async function fetchArbeitnow(): Promise<JobListing[]> {
       platformId: 'arbeitnow',
       url: `https://www.arbeitnow.com${item.url}`,
       location: remote ? 'Remote' : String(item.location ?? ''),
-      description: item.description ? String(item.description).slice(0, 500) : undefined,
+      description: sanitizeJobDescription(item.description ? String(item.description) : undefined),
       tags,
       postedAt: item.created_at ? String(item.created_at) : undefined,
       remote,
