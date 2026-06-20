@@ -13,11 +13,11 @@ export const SELF_RATING_LABELS: Record<SelfRating, string> = {
 };
 
 export const SELF_RATING_HINTS: Record<SelfRating, string> = {
-  confident: 'Сама, в проде, без подсказок',
+  confident: 'В проде, без подсказок',
   with_ai: 'Cursor / AI — довожу до результата',
-  basic: 'Пробовала, могу по шаблону',
-  learning: 'Хочу / начала учить',
-  none: 'Не работала',
+  basic: 'Пробовал(а), могу по шаблону',
+  learning: 'Хочу / начал(а) учить',
+  none: 'Не работал(а) с этим',
 };
 
 export interface SurveySkill {
