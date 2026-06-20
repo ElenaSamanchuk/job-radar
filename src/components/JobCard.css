@@ -1,0 +1,137 @@
+.job-card {
+  background: rgba(18, 24, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.job-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.job-card h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.job-card h3 a {
+  color: #f0f4ff;
+  text-decoration: none;
+}
+
+.job-card h3 a:hover {
+  color: #7eb6ff;
+}
+
+.job-card__meta {
+  margin: 0;
+  color: #8fa0bc;
+  font-size: 0.86rem;
+}
+
+.job-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.badge {
+  font-size: 0.72rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.badge--remote {
+  background: rgba(74, 222, 128, 0.12);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+.badge--api {
+  background: rgba(96, 165, 250, 0.12);
+  color: #93c5fd;
+}
+
+.badge--salary {
+  background: rgba(250, 204, 21, 0.12);
+  color: #fde047;
+}
+
+.badge--low {
+  background: rgba(248, 113, 113, 0.12);
+  color: #fca5a5;
+}
+
+.badge--fit-exact {
+  background: rgba(74, 222, 128, 0.15);
+  color: #86efac;
+  border-color: rgba(74, 222, 128, 0.4);
+}
+
+.badge--fit-upskill {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fcd34d;
+  border-color: rgba(251, 191, 36, 0.4);
+}
+
+.badge--fit-questionable {
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.job-card__match {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(15, 21, 34, 0.8);
+  border-radius: 10px;
+  font-size: 0.86rem;
+  color: #b8c8e0;
+}
+
+.job-card__match p {
+  margin: 4px 0;
+}
+
+.job-card__match-note {
+  color: #dbe4f5;
+}
+
+.job-card__gaps {
+  color: #fbbf24;
+}
+
+.job-card__salary {
+  margin: 10px 0 0;
+  color: #fde68a;
+  font-weight: 600;
+}
+
+.job-card__desc {
+  margin: 10px 0 0;
+  color: #a8b8d4;
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.job-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.tag {
+  background: #111827;
+  color: #9fb0cc;
+  font-size: 0.75rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+}

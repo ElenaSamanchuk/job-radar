@@ -1,0 +1,71 @@
+.tips {
+  margin-bottom: 28px;
+  background: rgba(18, 24, 38, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.tips h2 {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.tips__portfolio {
+  margin: 0 0 16px;
+  color: #8fa0bc;
+  font-size: 0.9rem;
+}
+
+.tips__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.tips__card {
+  background: #0f1522;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.tips__card h3 {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.tips__card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #b8c5dc;
+  font-size: 0.88rem;
+}
+
+.tips__card li {
+  margin-bottom: 6px;
+}
+
+.tips__card--wide {
+  grid-column: 1 / -1;
+}
+
+.tips__vacancy-meta {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: #6b7d99;
+}
+
+.tips__vacancy-meta a {
+  color: #93c5fd;
+}
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #a8b8d4;
+  background: #0a0e16;
+  border-radius: 8px;
+  padding: 10px;
+  overflow-x: auto;
+}

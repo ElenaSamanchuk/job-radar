@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/filterspanel.tsx","./src/components/jobcard.tsx","./src/components/platformlinks.tsx","./src/config/defaults.ts","./src/config/platforms.ts","./src/lib/filters.ts","./src/lib/search.ts"],"errors":true,"version":"5.8.3"}
