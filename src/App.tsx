@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JobFilters, JobListing, SearchResult } from './types';
-import { INITIAL_FILTERS, getInitialFilters, saveFilters } from './config/defaults';
+import {
+  INITIAL_FILTERS,
+  clearSavedFilters,
+  getInitialFilters,
+  saveFilters,
+} from './config/defaults';
 import { loadSurveyAnswers, type SurveyAnswers } from './config/skillSurvey';
 import { searchJobs } from './lib/search';
 import { filterJobs, sortJobs } from './lib/filters';
@@ -37,10 +42,15 @@ export default function App() {
       .slice(0, 8);
   }, [surveyAnswers, matchProfile.skills]);
 
-  const runSearch = useCallback(async () => {
+  const runSearch = useCallback(async (override?: JobFilters) => {
+    const active = override ?? filters;
+    if (override) {
+      setFilters(override);
+      saveFilters(override);
+    }
     setLoading(true);
     try {
-      const data = await searchJobs(filters);
+      const data = await searchJobs(active);
       setResult(data);
     } finally {
       setLoading(false);
@@ -84,6 +94,10 @@ export default function App() {
           filters={filters}
           onChange={setFilters}
           onSearch={runSearch}
+          onReset={() => {
+            clearSavedFilters();
+            void runSearch({ ...INITIAL_FILTERS });
+          }}
           loading={loading}
         />
 
@@ -116,17 +130,29 @@ export default function App() {
                 <span className="results__count">{visibleJobs.length}</span>
               </h2>
               <p className="results__note">
-                Remote OK, Remotive, Jobicy, Arbeitnow — отсортированы по совпадению с вашим
-                профилем. hh.ru, Djinni, Upwork — по ссылкам выше.
+                {result
+                  ? `Загружено с API: ${result.jobs.length}. После фильтров: ${visibleJobs.length}. `
+                  : ''}
+                Remote OK, Jobicy, Arbeitnow — здесь; hh.ru, Djinni, Upwork — по ссылкам выше.
               </p>
             </div>
 
             {loading && <p className="results__loading">Загружаем вакансии…</p>}
 
-            {!loading && visibleJobs.length === 0 && (
+            {!loading && result && result.jobs.length > 0 && visibleJobs.length === 0 && (
               <div className="results__empty">
-                <p>По текущим фильтрам вакансий не найдено.</p>
-                <p>Снизьте минимальную оплату или откройте поиск на других площадках.</p>
+                <p>Вакансии загружены, но текущие фильтры всё отсекли.</p>
+                <p>
+                  Нажмите «Сбросить», снимите лишние навыки или отключите «Мин. зарплата, если
+                  указана» — на Remote OK редко пишут Tilda в тексте.
+                </p>
+              </div>
+            )}
+
+            {!loading && (!result || result.jobs.length === 0) && visibleJobs.length === 0 && (
+              <div className="results__empty">
+                <p>Не удалось загрузить вакансии с API.</p>
+                <p>Проверьте интернет или откройте поиск на hh.ru / Djinni по ссылкам выше.</p>
               </div>
             )}
 

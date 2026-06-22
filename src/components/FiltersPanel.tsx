@@ -1,11 +1,5 @@
 import type { JobFilters, SkillTag } from '../types';
-import {
-  INITIAL_FILTERS,
-  clearSavedFilters,
-  saveFilters,
-  skillsByTier,
-  SKILL_TIER_LABELS,
-} from '../config/defaults';
+import { saveFilters, skillsByTier, SKILL_TIER_LABELS } from '../config/defaults';
 import type { SkillTier } from '../config/skills';
 import { PLATFORMS } from '../config/platforms';
 import './FiltersPanel.css';
@@ -13,11 +7,12 @@ import './FiltersPanel.css';
 interface Props {
   filters: JobFilters;
   onChange: (filters: JobFilters) => void;
-  onSearch: () => void;
+  onSearch: (filters?: JobFilters) => void;
+  onReset: () => void;
   loading: boolean;
 }
 
-export function FiltersPanel({ filters, onChange, onSearch, loading }: Props) {
+export function FiltersPanel({ filters, onChange, onSearch, onReset, loading }: Props) {
   const update = (patch: Partial<JobFilters>) => {
     const next = { ...filters, ...patch };
     onChange(next);
@@ -42,15 +37,7 @@ export function FiltersPanel({ filters, onChange, onSearch, loading }: Props) {
     <aside className="filters">
       <div className="filters__header">
         <h2>Фильтры</h2>
-        <button
-          type="button"
-          className="filters__reset"
-          onClick={() => {
-            clearSavedFilters();
-            onChange(INITIAL_FILTERS);
-            onSearch();
-          }}
-        >
+        <button type="button" className="filters__reset" onClick={onReset}>
           Сбросить
         </button>
       </div>
@@ -203,7 +190,7 @@ export function FiltersPanel({ filters, onChange, onSearch, loading }: Props) {
             checked={filters.onlyWithSalary}
             onChange={(e) => update({ onlyWithSalary: e.target.checked })}
           />
-          <span>Только с указанной оплатой ≥ минимума</span>
+          <span>Мин. зарплата, если указана (не скрывать без цифр)</span>
         </label>
       </div>
 
@@ -229,7 +216,7 @@ export function FiltersPanel({ filters, onChange, onSearch, loading }: Props) {
         </div>
       </fieldset>
 
-      <button type="button" className="search-btn" onClick={onSearch} disabled={loading}>
+      <button type="button" className="search-btn" onClick={() => onSearch()} disabled={loading}>
         {loading ? 'Ищем…' : 'Найти вакансии'}
       </button>
     </aside>

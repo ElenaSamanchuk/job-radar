@@ -76,20 +76,12 @@ export function filterJobs(jobs: JobListing[], filters: JobFilters): JobListing[
 
     if (filters.workFormat === 'remote' && !job.remote) return false;
 
-    if (filters.onlyWithSalary) {
+    if (filters.onlyWithSalary && job.salaryMin) {
       const usd =
-        normalizeSalaryToUsd(job.salaryMin ?? 0, job.salaryCurrency, job.salaryPeriod) ??
-        (job.salaryMin ? normalizeSalaryToUsd(job.salaryMin, job.salaryCurrency, 'month') : null);
-
-      if (!usd && !job.description?.match(/\$|€|₽|salary|зарплат|доход/i)) {
-        return false;
-      }
+        normalizeSalaryToUsd(job.salaryMin, job.salaryCurrency, job.salaryPeriod) ??
+        normalizeSalaryToUsd(job.salaryMin, job.salaryCurrency, 'month');
 
       if (usd && usd < filters.minSalary) return false;
-    }
-
-    if (filters.skills.length > 0 && !matchesSkills(blob, filters.skills)) {
-      return false;
     }
 
     return true;
