@@ -28,10 +28,13 @@ const STORAGE_KEY = 'job-radar-filters';
 
 export function buildSearchQuery(filters: JobFilters): string {
   const skillKeywords = filters.skills.flatMap(
-    (skill: SkillTag) => SKILL_OPTIONS.find((o) => o.id === skill)?.keywords.slice(0, 2) ?? [],
+    (skill: SkillTag) => SKILL_OPTIONS.find((o) => o.id === skill)?.keywords.slice(0, 1) ?? [],
   );
   const parts = [filters.query, ...skillKeywords].filter(Boolean);
-  return [...new Set(parts)].join(' ') || 'remote';
+  const unique = [...new Set(parts.map((p) => p.trim()).filter(Boolean))];
+  if (unique.length === 0) return 'remote';
+  // На hh и др. — OR: достаточно частичного совпадения с любым термином
+  return unique.slice(0, 6).join(' OR ');
 }
 
 function normalizeSavedFilters(parsed: JobFilters): JobFilters {

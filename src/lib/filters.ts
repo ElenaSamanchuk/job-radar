@@ -50,15 +50,16 @@ export function parseSalaryFromText(text: string): {
   return { min: Math.min(...numbers), max: Math.max(...numbers), currency, period };
 }
 
-function matchesSkills(text: string, skills: JobFilters['skills']): boolean {
-  if (skills.length === 0) return true;
+function countSkillMatches(text: string, skills: JobFilters['skills']): number {
+  if (skills.length === 0) return 0;
   const lower = text.toLowerCase();
-  return skills.some((skill) => {
+  return skills.filter((skill) => {
     const option = SKILL_OPTIONS.find((o) => o.id === skill);
     return option?.keywords.some((kw) => lower.includes(kw.toLowerCase()));
-  });
+  }).length;
 }
 
+/** Любое слово из запроса — не обязаны совпасть все */
 function matchesQuery(text: string, query: string): boolean {
   if (!query.trim()) return true;
   const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -70,9 +71,12 @@ export function filterJobs(jobs: JobListing[], filters: JobFilters): JobListing[
   return jobs.filter((job) => {
     const blob = [job.title, job.company, job.description ?? '', job.tags.join(' ')].join(' ');
 
-    if (!matchesQuery(blob, filters.query) && !matchesSkills(blob, filters.skills)) {
+    // Текстовый запрос — частичное совпадение (любое слово из поля)
+    if (filters.query.trim() && !matchesQuery(blob, filters.query)) {
       return false;
     }
+
+    // Отмеченные навыки не скрывают вакансии — только поднимают в сортировке
 
     if (filters.workFormat === 'remote' && !job.remote) return false;
 
@@ -92,9 +96,13 @@ export function scoreJob(job: JobListing, filters: JobFilters): number {
   const blob = [job.title, job.description ?? '', job.tags.join(' ')].join(' ').toLowerCase();
   let score = 0;
 
-  for (const skill of filters.skills) {
-    const option = SKILL_OPTIONS.find((o) => o.id === skill);
-    if (option?.keywords.some((kw) => blob.includes(kw.toLowerCase()))) score += 10;
+  score += countSkillMatches(blob, filters.skills) * 12;
+
+  if (filters.query.trim()) {
+    const terms = filters.query.toLowerCase().split(/\s+/).filter(Boolean);
+    for (const term of terms) {
+      if (blob.includes(term)) score += 8;
+    }
   }
 
   if (job.remote) score += 5;

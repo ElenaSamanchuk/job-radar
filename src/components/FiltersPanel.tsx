@@ -53,7 +53,10 @@ export function FiltersPanel({ filters, onChange, onSearch, onReset, loading }: 
 
       {(['core', 'adjacent', 'quick'] as SkillTier[]).map((tier) => (
         <fieldset key={tier} className="fieldset fieldset--tier">
-          <legend>{SKILL_TIER_LABELS[tier]}</legend>
+          <legend>
+            {SKILL_TIER_LABELS[tier]}
+            <span className="fieldset__hint"> · любой из отмеченных, не все сразу</span>
+          </legend>
           <div className="chips">
             {skillsByTier(tier).map((skill) => (
               <button
