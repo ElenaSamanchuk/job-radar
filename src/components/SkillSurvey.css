@@ -280,6 +280,25 @@
   color: #8fa0bc;
 }
 
+@media (max-width: 640px) {
+  .survey {
+    padding: 16px;
+  }
+
+  .survey__summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .survey__progress-wrap {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .survey__progress-label {
+    text-align: left;
+  }
+}
+
 @media (min-width: 700px) {
   .survey__skill {
     flex-direction: row;

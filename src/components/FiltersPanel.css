@@ -175,5 +175,10 @@
   .filters {
     position: static;
     max-height: none;
+    padding: 16px;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
   }
 }

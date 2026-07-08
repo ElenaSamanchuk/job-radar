@@ -57,3 +57,9 @@
   font-size: 0.78rem;
   color: #7eb6ff;
 }
+
+@media (max-width: 640px) {
+  .platform-links__grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -59,6 +59,8 @@
 .tips__vacancy-meta a {
   color: #93c5fd;
 }
+
+.tips__template {
   margin: 0;
   white-space: pre-wrap;
   font-size: 0.78rem;
@@ -68,4 +70,15 @@
   border-radius: 8px;
   padding: 10px;
   overflow-x: auto;
+  word-break: break-word;
+}
+
+@media (max-width: 640px) {
+  .tips {
+    padding: 16px;
+  }
+
+  .tips__grid {
+    grid-template-columns: 1fr;
+  }
 }
