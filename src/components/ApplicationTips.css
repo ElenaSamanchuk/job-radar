@@ -4,6 +4,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   padding: 20px;
+  overflow-x: clip;
 }
 
 .tips h2 {
@@ -21,6 +22,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 12px;
+  min-width: 0;
 }
 
 .tips__card {
@@ -28,6 +30,8 @@
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 12px;
   padding: 14px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .tips__card h3 {
@@ -62,7 +66,11 @@
 
 .tips__template {
   margin: 0;
+  max-width: 100%;
+  min-width: 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   font-size: 0.78rem;
   line-height: 1.45;
   color: #a8b8d4;
@@ -70,7 +78,6 @@
   border-radius: 8px;
   padding: 10px;
   overflow-x: auto;
-  word-break: break-word;
 }
 
 @media (max-width: 640px) {
