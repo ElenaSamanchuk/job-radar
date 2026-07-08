@@ -1,3 +1,5 @@
+import './ApplicationTips.css';
+
 interface Props {
   learningSkills: Array<{ label: string; hint?: string }>;
 }
